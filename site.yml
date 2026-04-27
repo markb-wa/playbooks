@@ -1,0 +1,9 @@
+---
+- name: Local machine setup
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  roles:
+    - common
+    - dotfiles
