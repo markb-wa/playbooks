@@ -1,2 +1,8 @@
 ---
 # Variables specific to localhost
+# Scheduled Task Variables.
+scheduled_tasks:
+  - name: Backup Wiki
+    job: "/usr/bin/rsync -a ~/Documents/notes /run/user/1000/gvfs/onedrive:host=0bb45d14-de6f-4e75-ab5c-561050ee6190/OneDrive/Documents/notes"
+    hour: "13"
+    minute: "30"

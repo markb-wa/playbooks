@@ -7,3 +7,4 @@
   roles:
     - common
     - dotfiles
+    - scheduled_tasks

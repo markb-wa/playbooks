@@ -1,0 +1,14 @@
+---
+scheduled_tasks: []
+# Each entry supports these keys (all optional unless noted):
+#
+# - name: "backup home"     # required — unique identifier, used to manage the cron entry
+#   job: "/usr/bin/rsync …" # required — the command to run
+#   minute: "0"
+#   hour: "2"
+#   day: "*"
+#   month: "*"
+#   weekday: "*"
+#   user: "{{ ansible_user_id }}"
+#   disabled: false         # set true to keep the entry but disable it
+#   state: present          # present | absent
