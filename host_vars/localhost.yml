@@ -1,8 +1,32 @@
 ---
 # Variables specific to localhost
-# Scheduled Task Variables.
+
+# --- Wiki backup configuration ---------------------------------------------
+# Shared by the scheduled_tasks "Backup Wiki" cron job and the manual
+# backup_wiki.yml playbook, so the source/destination are defined once.
+
+# OneDrive account identifier used by the gvfs "onedrive" backend.
+# (Personal, but not a credential. Move to the git-ignored group_vars/ if you
+#  would rather not track it.)
+onedrive_host_id: "0bb45d14-de6f-4e75-ab5c-561050ee6190"
+
+# Root of the OneDrive gvfs mount for the current user. The UID and home
+# directory come from gathered facts, so nothing is hard-coded.
+onedrive_mount: "/run/user/{{ ansible_user_uid }}/gvfs/onedrive:host={{ onedrive_host_id }}"
+
+# rsync source (local notes) and destination (inside the OneDrive mount).
+# Trailing slash: sync the *contents* of notes into the destination
+# (mirror directly) rather than nesting it under .../notes/notes.
+wiki_src: "{{ home_dir }}/Documents/notes/"
+wiki_dest: "{{ onedrive_mount }}/OneDrive/Documents/notes"
+# The OneDrive gvfs mount does not support setting mtimes/permissions
+# (rsync -a fails with "Operation not supported"). Use a recursive copy that
+# preserves symlinks and compares by size instead of timestamps.
+wiki_rsync_opts: "-rl --size-only"
+
+# --- Scheduled tasks managed by the scheduled_tasks role -------------------
 scheduled_tasks:
   - name: Backup Wiki
-    job: "/usr/bin/rsync -a ~/Documents/notes /run/user/1000/gvfs/onedrive:host=0bb45d14-de6f-4e75-ab5c-561050ee6190/OneDrive/Documents/notes"
+    job: "/usr/bin/rsync {{ wiki_rsync_opts }} {{ wiki_src }} {{ wiki_dest }}"
     hour: "13"
     minute: "30"

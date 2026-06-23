@@ -1,0 +1,65 @@
+---
+# Manually mount the OneDrive gvfs filesystem (if needed) and run the
+# "Backup Wiki" rsync. Mirrors the scheduled_tasks "Backup Wiki" cron job,
+# reusing the same variables from host_vars/localhost.yml.
+#
+#   ansible-playbook backup_wiki.yml
+#
+- name: Mount OneDrive and back up the wiki
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  # gvfs and rsync must run as the logged-in user (not root) so they can
+  # reach the user's session bus and gvfs mount.
+  become: false
+  vars:
+    # Applied to the gio/rsync tasks below (not the play, which would be
+    # evaluated before facts are gathered) so gio can find the session bus.
+    session_env:
+      XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid }}"
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_user_uid }}/bus"
+
+  tasks:
+    - name: Check whether the OneDrive gvfs mount is present
+      ansible.builtin.stat:
+        path: "{{ onedrive_mount }}"
+      register: onedrive_initial
+
+    - name: Mount the OneDrive gvfs filesystem
+      ansible.builtin.command:
+        cmd: "gio mount onedrive://{{ onedrive_host_id }}/"
+      environment: "{{ session_env }}"
+      register: gio_mount
+      changed_when: gio_mount.rc == 0
+      failed_when: false
+      when: not onedrive_initial.stat.exists
+
+    - name: Confirm the OneDrive gvfs mount is now available
+      ansible.builtin.stat:
+        path: "{{ onedrive_mount }}"
+      register: onedrive_final
+
+    - name: Ensure the OneDrive gvfs mount is available
+      ansible.builtin.assert:
+        that:
+          - onedrive_final.stat.exists
+        success_msg: "OneDrive gvfs mount is available at {{ onedrive_mount }}."
+        fail_msg: >-
+          OneDrive is not mounted at {{ onedrive_mount }} and could not be
+          mounted automatically. Make sure the OneDrive account is configured
+          in GNOME Online Accounts and that a desktop session is active, then
+          retry. gio output: {{ gio_mount.stderr | default('n/a') }}
+
+    - name: Run the Backup Wiki rsync
+      ansible.builtin.command:
+        cmd: "/usr/bin/rsync {{ wiki_rsync_opts }} --itemize-changes {{ wiki_src }} {{ wiki_dest }}"
+      environment: "{{ session_env }}"
+      register: wiki_rsync
+      changed_when: wiki_rsync.stdout | length > 0
+
+    - name: Report what was backed up
+      ansible.builtin.debug:
+        msg: >-
+          {{ (wiki_rsync.stdout_lines | length) ~ ' item(s) changed'
+             if (wiki_rsync.stdout | length > 0)
+             else 'Already up to date — nothing to transfer.' }}
