@@ -1,0 +1,6 @@
+---
+# Non-secret variables shared across all hosts.
+# Tracked in git. Secrets belong in the git-ignored group_vars/ instead.
+
+# Home directory of the user the playbook configures.
+home_dir: "{{ ansible_env.HOME }}"

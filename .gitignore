@@ -1,1 +1,5 @@
-group_vars/
+# Secrets live in group_vars/ and must never be committed.
+# Exception: *.example templates are tracked for reference.
+# Non-secret shared vars belong in inventory/group_vars/ (which is tracked).
+group_vars/*
+!group_vars/*.example

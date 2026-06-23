@@ -1,0 +1,15 @@
+---
+# Template for group_vars/all.yml
+#
+# This directory holds SECRETS and is git-ignored. Copy this file to
+# group_vars/all.yml on a fresh checkout and fill in sensitive values.
+#
+#   cp group_vars/all.yml.example group_vars/all.yml
+#
+# Non-secret shared variables (e.g. home_dir) live in the tracked
+# inventory/group_vars/all.yml instead, so they work without this step.
+
+# --- Secrets (uncomment and set in your private group_vars/all.yml) ---
+# Do NOT commit real values; this directory is git-ignored for that reason.
+#
+# some_api_token: "CHANGEME"
